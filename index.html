@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nomi电竞客服专用 - 陪玩计时计费系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', 'Microsoft Yahei', sans-serif;
+        }
+        body {
+            background: #2a0a3a;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(200, 0, 200, 0.4) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(150, 50, 255, 0.4) 0%, transparent 20%);
+            color: #ff99dd;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .main-title {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 
+                0 0 5px #ff99dd,
+                0 0 10px #ff99dd,
+                0 0 20px #ff99dd,
+                0 0 40px #cc00ff;
+            color: #ffffff;
+            letter-spacing: 2px;
+        }
+        .beijing-time {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 
+                0 0 5px #ffcc00,
+                0 0 10px #ffcc00;
+            color: #ffffff;
+            letter-spacing: 2px;
+        }
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 35% 65%;
+            gap: 30px;
+        }
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .form-section {
+            background: rgba(40, 10, 60, 0.8);
+            border: 2px solid #cc00ff;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 
+                0 0 10px #cc00ff,
+                inset 0 0 10px rgba(255, 153, 221, 0.3);
+            height: 100%;
+        }
+        .form-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #ff99dd;
+            text-shadow: 0 0 5px #ff99dd;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 5px;
+            color: #ffffff;
+            font-size: 0.95rem;
+        }
+        input, select, button, textarea {
+            padding: 10px 15px;
+            border: 2px solid #ff99dd;
+            border-radius: 5px;
+            background: rgba(30, 0, 50, 0.7);
+            color: #ffffff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        input:focus, select:focus, textarea:focus {
+            box-shadow: 0 0 10px #ff99dd;
+            border-color: #cc00ff;
+        }
+        #manageBossName {
+            background:rgba(50,0,80,0.9); 
+            color:#ffcc00; 
+            font-weight:bold; 
+            border-color:#ffcc00;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: linear-gradient(to right, #cc00ff, #ff99dd);
+            border: none;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px #ff99dd;
+        }
+        button.danger {
+            background: linear-gradient(to right, #ff3333, #ff6666);
+        }
+        button.success {
+            background: linear-gradient(to right, #33cc33, #66ff66);
+        }
+        button.secondary {
+            background: linear-gradient(to right, #3399ff, #66ccff);
+        }
+        button.warning {
+            background: linear-gradient(to right, #ff9900, #ffcc00);
+        }
+        .order-section {
+            background: rgba(40, 10, 60, 0.8);
+            border: 2px solid #cc00ff;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 
+                0 0 10px #cc00ff,
+                inset 0 0 10px rgba(255, 153, 221, 0.3);
+            height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+        /* 筛选工具栏 */
+        .filter-toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-input {
+            padding: 8px 12px;
+            border: 1px solid #ff99dd;
+            border-radius: 5px;
+            background: rgba(30, 0, 50, 0.7);
+            color: #ffffff;
+            min-width: 150px;
+        }
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #ff99dd;
+            border-radius: 5px;
+            background: rgba(30, 0, 50, 0.7);
+            color: #ffffff;
+        }
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .order-table th, .order-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #cc00ff;
+            position: relative;
+        }
+        .order-table th {
+            background: rgba(100, 0, 180, 0.5);
+            color: #ffcc00;
+            text-shadow: 0 0 3px #ffcc00;
+            position: sticky;
+            top: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        .order-table th:hover {
+            background: rgba(120, 20, 200, 0.5);
+        }
+        .order-table th.sort-asc::after {
+            content: " ▲";
+            font-size: 0.8em;
+        }
+        .order-table th.sort-desc::after {
+            content: " ▼";
+            font-size: 0.8em;
+        }
+        .order-table tr:hover {
+            background: rgba(80, 20, 120, 0.3);
+        }
+        .order-table td {
+            color: #ffffff;
+        }
+        .timer-running {
+            color: #00ff00;
+            font-weight: bold;
+            text-shadow: 0 0 5px #00ff00;
+        }
+        .timer-paused {
+            color: #ffcc00;
+        }
+        .timer-ended {
+            color: #ff3333;
+        }
+        .balance-negative {
+            color: #ff3333;
+            font-weight: bold;
+            text-shadow: 0 0 5px #ff3333;
+            animation: blink 1s infinite;
+        }
+        .balance-warning {
+            color: #ff9900;
+            font-weight: bold;
+            text-shadow: 0 0 5px #ff9900;
+        }
+        .warning-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background-color: #ff9900;
+            color: #000;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            font-weight: bold;
+            margin-left: 5px;
+            cursor: help;
+            position: relative;
+        }
+        .warning-icon:hover::after {
+            content: "余额不足0.5小时消费金额";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+        }
+        .debt-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background-color: #ff3333;
+            color: #fff;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            font-weight: bold;
+            margin-left: 5px;
+            cursor: help;
+            position: relative;
+        }
+        .debt-icon:hover::after {
+            content: "余额为负，有欠费";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+        }
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            margin: 0 2px;
+        }
+        .long-running {
+            position: relative;
+        }
+        .long-running::before {
+            content: "⏳";
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 0.8em;
+            opacity: 0.7;
+        }
+        /* 老板信息自动补全 */
+        .autocomplete-container {
+            position: relative;
+        }
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(40, 10, 60, 0.95);
+            border: 2px solid #cc00ff;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+        .autocomplete-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            color: #ffffff;
+            border-bottom: 1px solid #cc00ff;
+        }
+        .autocomplete-item:hover {
+            background: rgba(100, 0, 180, 0.5);
+        }
+        .autocomplete-item .balance {
+            color: #ffcc00;
+            font-size: 0.9em;
+            float: right;
+        }
+        .autocomplete-item .discount {
+            color: #99ff99;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        /* 动态表单项隐藏/显示 */
+        .form-item-hide {
+            display: none;
+        }
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .order-section {
+                height: auto;
+                overflow-y: visible;
+            }
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(45deg, transparent 45%, rgba(255, 153, 221, 0.1) 45%, rgba(255, 153, 221, 0.1) 55%, transparent 55%),
+                linear-gradient(135deg, transparent 45%, rgba(204, 0, 255, 0.1) 45%, rgba(204, 0, 255, 0.1) 55%, transparent 55%);
+            background-size: 60px 60px;
+            opacity: 0.2;
+            z-index: -1;
+        }
+        /* 呼吸灯动画 */
+        @keyframes breathe {
+            0% { box-shadow: 0 0 5px #00ff00; }
+            50% { box-shadow: 0 0 15px #00ff00; }
+            100% { box-shadow: 0 0 5px #00ff00; }
+        }
+        .timer-running-row {
+            animation: breathe 2s infinite;
+        }
+        /* 闪烁动画 */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        /* 高亮颜色样式 */
+        .highlight-red {
+            background: rgba(255, 51, 51, 0.2) !important;
+        }
+        .highlight-yellow {
+            background: rgba(255, 204, 0, 0.2) !important;
+        }
+        .highlight-blue {
+            background: rgba(51, 153, 255, 0.2) !important;
+        }
+        /* 导入按钮样式 */
+        #importBtn {
+            background: linear-gradient(to right, #9966ff, #cc99ff);
+        }
+        /* 语音开关样式 */
+        .voice-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #660099;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #ff99dd;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        /* 弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #2a0a3a;
+            border: 2px solid #cc00ff;
+            border-radius: 10px;
+            padding: 30px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 0 20px #cc00ff;
+        }
+        .modal-text {
+            white-space: pre-wrap;
+            color: #ffffff;
+            font-size: 16px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ff99dd;
+            border-radius: 5px;
+            background: rgba(30,0,50,0.7);
+        }
+        /* 操作日志弹窗样式 */
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: block;
+        }
+        .log-table th, .log-table td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid #cc00ff;
+        }
+        .log-table th {
+            background: rgba(100, 0, 180, 0.5);
+            color: #ffcc00;
+            position: sticky;
+            top: 0;
+        }
+        /* 合并结算弹窗样式 */
+        .merge-modal {
+            max-width: 800px;
+        }
+        .merge-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+            padding: 10px;
+            border: 1px solid #ff99dd;
+            border-radius: 5px;
+            background: rgba(30,0,50,0.3);
+        }
+        .merge-item {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 153, 221, 0.3);
+        }
+        .merge-total {
+            text-align: right;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #cc00ff;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <h1 class="main-title">Nomi电竞客服专用</h1>
+    <div class="beijing-time" id="beijingTime">北京时间：--:--:--</div>
+    <div class="container">
+        <div class="left-panel">
+            <div class="form-section">
+                <h2 class="form-title">新增订单</h2>
+                <div class="voice-switch">
+                    <label class="switch">
+                        <input type="checkbox" id="voiceToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <span style="color: #ffffff;">开启语音播报</span>
+                </div>
+                <form id="orderForm">
+                    <!-- 新增订单类型选择 -->
+                    <div class="form-group">
+                        <label for="orderType">订单类型</label>
+                        <select id="orderType" required>
+                            <option value="play">常规陪玩（计时）</option>
+                            <option value="gift">礼物单（直接扣余额）</option>
+                            <option value="title">冠名单（按时长计费）</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="playmateName">陪玩名称</label>
+                        <input type="text" id="playmateName" required placeholder="例如：战神小李" autofocus>
+                    </div>
+                    <div class="form-group autocomplete-container">
+                        <label for="bossName">老板名称</label>
+                        <input type="text" id="bossName" required placeholder="输入老板名称" autocomplete="off">
+                        <div class="autocomplete-list" id="autocompleteList"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bossBalance">老板总余额（元）</label>
+                        <input type="number" id="bossBalance" step="0.1" required placeholder="例如：100.0" min="0">
+                    </div>
+                    <!-- 礼物单金额：仅礼物单显示 -->
+                    <div class="form-group form-item-hide" id="giftAmountGroup">
+                        <label for="giftAmount">礼物金额（元）</label>
+                        <input type="number" id="giftAmount" step="0.1" placeholder="例如：50.0" min="0.1">
+                    </div>
+                    <!-- 冠名场景：仅冠名单显示 -->
+                    <div class="form-group form-item-hide" id="titleSceneGroup">
+                        <label for="titleScene">冠名场景</label>
+                        <select id="titleScene">
+                            <option value="day">日冠（包天）</option>
+                            <option value="threeDay">三日冠（包三日）</option>
+                            <option value="week">周冠（包周）</option>
+                            <option value="halfMonth">半月冠（包半月）</option>
+                            <option value="month">月冠（包月）</option>
+                            <option value="quarter">季度冠（包季度）</option>
+                            <option value="halfYear">半年冠（包半年）</option>
+                            <option value="custom">自定义冠名时长</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="unitPrice">单价（元/小时）</label>
+                        <input type="number" id="unitPrice" step="0.5" required placeholder="例如：30.0 或 25.5" min="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="bossDiscount">老板折扣（折，空为无折扣）</label>
+                        <input type="number" id="bossDiscount" step="0.1" placeholder="例如：9.5 表示95折，空则无折扣" min="0.1" max="10">
+                    </div>
+                    <div class="form-group" id="startTimeGroup">
+                        <label for="startTime">开始时间（时:分）</label>
+                        <input type="time" id="startTime" required step="60">
+                    </div>
+                    <div class="form-group">
+                        <label for="customDuration">自定义时长（小时，冠名单必填）</label>
+                        <input type="number" id="customDuration" step="0.5" placeholder="冠名单按此时长计费，常规单可不填" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="orderRemark">订单备注（游戏类型/礼物/冠名说明）</label>
+                        <textarea id="orderRemark" placeholder="例如：英雄联盟/火箭礼物/日冠冠名"></textarea>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="success">添加订单</button>
+                        <button type="button" id="clearAllBtn" class="danger">清空所有订单</button>
+                        <button type="button" id="showLogBtn" class="secondary">查看操作日志</button>
+                        <button type="button" id="exportBtn">导出订单记录</button>
+                        <button type="button" id="importBtn">导入订单记录</button>
+                        <input type="file" id="importFile" accept=".csv" style="display: none;">
+                    </div>
+                </form>
+            </div>
+            <div class="form-section">
+                <h2 class="form-title">老板余额管理</h2>
+                <div class="form-group">
+                    <label for="manageBossName">选择老板</label>
+                    <select id="manageBossName">
+                        <option value="">请先创建订单</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="rechargeAmount">充值金额（元）</label>
+                    <input type="number" id="rechargeAmount" step="0.1" placeholder="例如：50.0" min="0">
+                </div>
+                <div class="btn-group">
+                    <button type="button" id="confirmRechargeBtn" class="success">确认充值</button>
+                    <button type="button" id="mergeOrdersBtn" class="warning" style="display: none;">合并结算</button>
+                </div>
+            </div>
+        </div>
+        <div class="order-section">
+            <h2 class="form-title">订单列表</h2>
+            <!-- 筛选工具栏：新增订单类型筛选 -->
+            <div class="filter-toolbar">
+                <input type="text" id="searchInput" class="filter-input" placeholder="搜索陪玩/老板名称...">
+                <select id="filterOrderType" class="filter-select">
+                    <option value="">所有类型</option>
+                    <option value="play">常规陪玩</option>
+                    <option value="gift">礼物单</option>
+                    <option value="title">冠名单</option>
+                </select>
+                <select id="filterPlaymate" class="filter-select">
+                    <option value="">所有陪玩</option>
+                </select>
+                <select id="filterBoss" class="filter-select">
+                    <option value="">所有老板</option>
+                </select>
+                <select id="filterStatus" class="filter-select">
+                    <option value="">所有状态</option>
+                    <option value="pending">待开始</option>
+                    <option value="running">运行中</option>
+                    <option value="paused">暂停</option>
+                    <option value="ended">已结束</option>
+                    <option value="completed">已完成</option>
+                </select>
+                <button type="button" id="clearFilterBtn" class="secondary">清空筛选</button>
+            </div>
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th data-sort="orderType">订单类型</th>
+                        <th data-sort="playmateName">陪玩</th>
+                        <th data-sort="bossName">老板</th>
+                        <th data-sort="unitPrice">单价</th>
+                        <th data-sort="discount">折扣</th>
+                        <th data-sort="startTime">开始</th>
+                        <th data-sort="endTime">预计结束</th>
+                        <th data-sort="currentTimer">计时/时长</th>
+                        <th data-sort="consumedAmount">已消费</th>
+                        <th data-sort="bossBalance">当前余额</th>
+                        <th data-sort="status">状态</th>
+                        <th data-sort="titleScene">冠名/礼物</th>
+                        <th>备注</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="orderTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+    <!-- 结束订单弹窗 -->
+    <div class="modal" id="endOrderModal">
+        <div class="modal-content">
+            <h2 class="form-title" style="text-align: center;">订单完成文案</h2>
+            <div class="modal-text" id="modalTextContent"></div>
+            <div class="btn-group">
+                <button type="button" id="copyBtn" class="success">一键复制</button>
+                <button type="button" id="closeModalBtn" class="danger">关闭</button>
+            </div>
+        </div>
+    </div>
+    <!-- 操作日志弹窗 -->
+    <div class="modal" id="logModal">
+        <div class="modal-content">
+            <h2 class="form-title" style="text-align: center;">操作日志</h2>
+            <div style="max-height: 400px; overflow-y: auto;">
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>操作类型</th>
+                            <th>老板</th>
+                            <th>陪玩</th>
+                            <th>详情</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logTableBody">
+                        <tr><td colspan="5" style="text-align: center; color: #999;">暂无操作记录</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="btn-group" style="justify-content: center; margin-top: 20px;">
+                <button type="button" id="exportLogBtn" class="secondary">导出日志</button>
+                <button type="button" id="clearLogBtn" class="danger">清空日志</button>
+                <button type="button" id="closeLogModalBtn" class="secondary">关闭</button>
+            </div>
+        </div>
+    </div>
+    <!-- 合并结算弹窗 -->
+    <div class="modal" id="mergeModal">
+        <div class="modal-content merge-modal">
+            <h2 class="form-title" style="text-align: center;">合并结算</h2>
+            <div id="mergeContent">
+                <!-- 合并内容动态生成 -->
+            </div>
+            <div class="btn-group" style="justify-content: center; margin-top: 20px;">
+                <button type="button" id="confirmMergeBtn" class="success">确认合并结算</button>
+                <button type="button" id="closeMergeModalBtn" class="danger">取消</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 系统变量
+        let orders = [];
+        let bosses = {};
+        let operationLogs = [];
+        let timerInterval;
+        let timeDisplayInterval;
+        let voiceEnabled = true;
+        let currentSortField = null;
+        let currentSortDirection = 'asc';
+        // 冠名场景映射
+        const titleSceneMap = {
+            day: '日冠（包天）',
+            threeDay: '三日冠（包三日）',
+            week: '周冠（包周）',
+            halfMonth: '半月冠（包半月）',
+            month: '月冠（包月）',
+            quarter: '季度冠（包季度）',
+            halfYear: '半年冠（包半年）',
+            custom: '自定义冠名时长'
+        };
+        // DOM元素
+        const beijingTimeElement = document.getElementById('beijingTime');
+        const orderForm = document.getElementById('orderForm');
+        const orderTypeSelect = document.getElementById('orderType');
+        const playmateNameInput = document.getElementById('playmateName');
+        const bossNameInput = document.getElementById('bossName');
+        const bossBalanceInput = document.getElementById('bossBalance');
+        const giftAmountGroup = document.getElementById('giftAmountGroup');
+        const giftAmountInput = document.getElementById('giftAmount');
+        const titleSceneGroup = document.getElementById('titleSceneGroup');
+        const titleSceneSelect = document.getElementById('titleScene');
+        const unitPriceInput = document.getElementById('unitPrice');
+        const bossDiscountInput = document.getElementById('bossDiscount');
+        const startTimeInput = document.getElementById('startTime');
+        const startTimeGroup = document.getElementById('startTimeGroup');
+        const customDurationInput = document.getElementById('customDuration');
+        const orderRemarkInput = document.getElementById('orderRemark');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const importBtn = document.getElementById('importBtn');
+        const importFile = document.getElementById('importFile');
+        const orderTableBody = document.getElementById('orderTableBody');
+        const manageBossNameSelect = document.getElementById('manageBossName');
+        const rechargeAmountInput = document.getElementById('rechargeAmount');
+        const confirmRechargeBtn = document.getElementById('confirmRechargeBtn');
+        const voiceToggle = document.getElementById('voiceToggle');
+        const endOrderModal = document.getElementById('endOrderModal');
+        const modalTextContent = document.getElementById('modalTextContent');
+        const copyBtn = document.getElementById('copyBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const showLogBtn = document.getElementById('showLogBtn');
+        const logModal = document.getElementById('logModal');
+        const logTableBody = document.getElementById('logTableBody');
+        const exportLogBtn = document.getElementById('exportLogBtn');
+        const clearLogBtn = document.getElementById('clearLogBtn');
+        const closeLogModalBtn = document.getElementById('closeLogModalBtn');
+        const mergeOrdersBtn = document.getElementById('mergeOrdersBtn');
+        const mergeModal = document.getElementById('mergeModal');
+        const mergeContent = document.getElementById('mergeContent');
+        const confirmMergeBtn = document.getElementById('confirmMergeBtn');
+        const closeMergeModalBtn = document.getElementById('closeMergeModalBtn');
+        const searchInput = document.getElementById('searchInput');
+        const filterOrderType = document.getElementById('filterOrderType');
+        const filterPlaymate = document.getElementById('filterPlaymate');
+        const filterBoss = document.getElementById('filterBoss');
+        const filterStatus = document.getElementById('filterStatus');
+        const clearFilterBtn = document.getElementById('clearFilterBtn');
+        const autocompleteList = document.getElementById('autocompleteList');
+        const autocompleteContainer = document.querySelector('.autocomplete-container');
+        // 调试日志
+        console.log('Nomi电竞系统初始化开始...');
+        // 初始化
+        function init() {
+            console.log('init函数被调用');
+            loadFromLocal();
+            updateBeijingTime();
+            timeDisplayInterval = setInterval(updateBeijingTime, 1000);
+            setDefaultStartTime();
+            timerInterval = setInterval(updateAllOrdersTimer, 60000);
+            checkAndStartOrders();
+            initEventListeners();
+            // 初始化订单类型切换
+            initOrderTypeSwitch();
+            refreshManageBossSelect();
+            updateOrderTable();
+            updateFilterOptions();
+            updateOperationLog();
+            
+            // 自动聚焦到陪玩名称输入框
+            playmateNameInput.focus();
+            console.log('系统初始化完成');
+        }
+        // 订单类型切换初始化
+        function initOrderTypeSwitch() {
+            const orderType = orderTypeSelect.value;
+            toggleFormItems(orderType);
+            orderTypeSelect.addEventListener('change', function() {
+                toggleFormItems(this.value);
+            });
+        }
+        // 切换表单项显示/隐藏
+        function toggleFormItems(type) {
+            // 重置所有隐藏项
+            giftAmountGroup.classList.add('form-item-hide');
+            titleSceneGroup.classList.add('form-item-hide');
+            startTimeGroup.classList.remove('form-item-hide');
+            customDurationInput.removeAttribute('required');
+            giftAmountInput.removeAttribute('required');
+            titleSceneSelect.removeAttribute('required');
+
+            switch(type) {
+                case 'gift':
+                    // 礼物单：显示金额，隐藏开始时间，直接扣余额
+                    giftAmountGroup.classList.remove('form-item-hide');
+                    startTimeGroup.classList.add('form-item-hide');
+                    giftAmountInput.setAttribute('required', 'required');
+                    customDurationInput.value = '';
+                    break;
+                case 'title':
+                    // 冠名单：显示场景，自定义时长必填
+                    titleSceneGroup.classList.remove('form-item-hide');
+                    customDurationInput.setAttribute('required', 'required');
+                    break;
+                case 'play':
+                    // 常规陪玩：默认显示
+                    break;
+            }
+        }
+        // 从本地存储加载数据
+        function loadFromLocal() {
+            const savedOrders = localStorage.getItem('nomiOrders');
+            const savedBosses = localStorage.getItem('nomiBosses');
+            const savedLogs = localStorage.getItem('nomiOperationLogs');
+            if (savedOrders) {
+                orders = JSON.parse(savedOrders);
+                console.log(`从本地存储加载了${orders.length}个订单`);
+            }
+            if (savedBosses) bosses = JSON.parse(savedBosses);
+            if (savedLogs) operationLogs = JSON.parse(savedLogs);
+        }
+        // 保存数据到本地存储
+        function saveToLocal() {
+            localStorage.setItem('nomiOrders', JSON.stringify(orders));
+            localStorage.setItem('nomiBosses', JSON.stringify(bosses));
+            localStorage.setItem('nomiOperationLogs', JSON.stringify(operationLogs));
+        }
+        // 设置开始时间默认值为当前北京时间
+        function setDefaultStartTime() {
+            const now = getBeijingTimeObj();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            startTimeInput.value = `${h}:${m}`;
+        }
+        // 获取北京时间对象
+        function getBeijingTimeObj() {
+            const now = new Date();
+            const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+            return new Date(utc + 8 * 3600000);
+        }
+        // 更新北京时间显示
+        function updateBeijingTime() {
+            const now = getBeijingTimeObj();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            beijingTimeElement.textContent = `北京时间：${h}:${m}:${s}`;
+        }
+        // 获取北京时间字符串（HH:MM）
+        function getBeijingTime() {
+            const now = getBeijingTimeObj();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+        // 记录操作日志
+        function addOperationLog(type, bossName, playmateName, details) {
+            const now = getBeijingTimeObj();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            
+            operationLogs.unshift({
+                time: timeStr,
+                type: type,
+                bossName: bossName,
+                playmateName: playmateName,
+                details: details
+            });
+            
+            // 只保留最近1000条记录
+            if (operationLogs.length > 1000) {
+                operationLogs = operationLogs.slice(0, 1000);
+            }
+            
+            saveToLocal();
+            updateOperationLog();
+        }
+        // 更新操作日志显示
+        function updateOperationLog() {
+            logTableBody.innerHTML = '';
+            
+            if (operationLogs.length === 0) {
+                logTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #999;">暂无操作记录</td></tr>';
+                return;
+            }
+            
+            operationLogs.forEach(log => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${log.time}</td>
+                    <td>${log.type}</td>
+                    <td>${log.bossName || '-'}</td>
+                    <td>${log.playmateName || '-'}</td>
+                    <td>${log.details}</td>
+                `;
+                logTableBody.appendChild(tr);
+            });
+        }
+        // 检查并启动待开始的订单
+        function checkAndStartOrders() {
+            const now = getBeijingTime();
+            orders.forEach(o => {
+                if (o.status === 'pending' && now >= o.startTime && o.orderType !== 'gift') {
+                    o.status = 'running';
+                    addOperationLog('订单自动开始', o.bossName, o.playmateName, '订单到达开始时间自动启动');
+                    voiceNotification(`${o.bossName}老板，${o.playmateName}${getOrderTypeName(o.orderType)}服务已自动开始！`);
+                }
+            });
+            updateOrderTable();
+            saveToLocal();
+        }
+        // 获取订单类型名称
+        function getOrderTypeName(type) {
+            switch(type) {
+                case 'play': return '常规陪玩';
+                case 'gift': return '礼物单';
+                case 'title': return '冠名单';
+                default: return '订单';
+            }
+        }
+        // 初始化事件监听器
+        function initEventListeners() {
+            console.log('初始化事件监听器...');
+            
+            // 表单提交
+            orderForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                console.log('表单提交事件触发');
+                addNewOrder();
+            });
+            // 添加单独的点击事件监听作为备份
+            const submitBtn = document.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.addEventListener('click', function(e) {
+                    console.log('提交按钮被点击（备用监听器）');
+                });
+            }
+            // 老板名称自动补全
+            bossNameInput.addEventListener('input', () => {
+                showBossAutocomplete(bossNameInput.value);
+            });
+            
+            // 点击外部关闭自动补全
+            document.addEventListener('click', (e) => {
+                if (!autocompleteContainer.contains(e.target)) {
+                    hideAutocomplete();
+                }
+            });
+            // 充值确认
+            confirmRechargeBtn.addEventListener('click', () => {
+                const name = manageBossNameSelect.value;
+                const amt = parseFloat(rechargeAmountInput.value) || 0;
+                if (!name || amt <= 0) {
+                    alert('请选择老板并输入有效金额');
+                    return;
+                }
+                
+                if (confirm(`确认给${name}老板充值${amt}元吗？`)) {
+                    rechargeBossBalance(name, amt);
+                    addOperationLog('老板充值', name, null, `充值 ${amt} 元`);
+                    voiceNotification(`${name}老板充值成功 +${amt} 元`);
+                    
+                    // 充值后提示预计结束时间已更新
+                    setTimeout(() => {
+                        alert(`${name}老板充值成功！预计结束时间已更新。`);
+                    }, 100);
+                    
+                    rechargeAmountInput.value = '';
+                    updateOrderTable();
+                    saveToLocal();
+                }
+            });
+            // 清空所有订单
+            clearAllBtn.addEventListener('click', () => {
+                if (orders.length === 0) {
+                    alert('当前没有订单');
+                    return;
+                }
+                
+                if (confirm('确定清空所有订单？此操作不可恢复！')) {
+                    addOperationLog('清空所有订单', null, null, `清除了 ${orders.length} 个订单`);
+                    orders = [];
+                    bosses = {};
+                    updateOrderTable();
+                    refreshManageBossSelect();
+                    updateFilterOptions();
+                    voiceNotification('所有订单已清空');
+                    saveToLocal();
+                }
+            });
+            // 导出订单
+            exportBtn.addEventListener('click', exportOrders);
+            // 导入订单
+            importBtn.addEventListener('click', () => {
+                importFile.click();
+            });
+            importFile.addEventListener('change', (e) => {
+                importOrders(e.target.files[0]);
+            });
+            // 语音开关
+            voiceToggle.addEventListener('change', () => {
+                voiceEnabled = voiceToggle.checked;
+                voiceNotification(voiceEnabled ? '语音播报已开启' : '语音播报已关闭');
+            });
+            // 关闭弹窗
+            closeModalBtn.addEventListener('click', () => {
+                endOrderModal.style.display = 'none';
+            });
+            // 复制文案
+            copyBtn.addEventListener('click', () => {
+                const text = modalTextContent.textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('文案复制成功！');
+                }).catch(() => {
+                    alert('复制失败，请手动复制');
+                });
+            });
+            // 点击空白处关闭弹窗
+            endOrderModal.addEventListener('click', (e) => {
+                if (e.target === endOrderModal) {
+                    endOrderModal.style.display = 'none';
+                }
+            });
+            // 查看操作日志
+            showLogBtn.addEventListener('click', () => {
+                logModal.style.display = 'flex';
+            });
+            // 导出日志
+            exportLogBtn.addEventListener('click', () => {
+                exportOperationLogs();
+            });
+            // 清空日志
+            clearLogBtn.addEventListener('click', () => {
+                if (operationLogs.length === 0) {
+                    alert('操作日志已为空');
+                    return;
+                }
+                
+                if (confirm('确定清空所有操作日志？此操作不可恢复！')) {
+                    operationLogs = [];
+                    updateOperationLog();
+                    saveToLocal();
+                    voiceNotification('操作日志已清空');
+                }
+            });
+            // 关闭日志弹窗
+            closeLogModalBtn.addEventListener('click', () => {
+                logModal.style.display = 'none';
+            });
+            // 合并结算
+            mergeOrdersBtn.addEventListener('click', showMergeModal);
+            // 确认合并结算
+            confirmMergeBtn.addEventListener('click', () => {
+                const selectedOrders = document.querySelectorAll('.merge-checkbox:checked');
+                if (selectedOrders.length === 0) {
+                    alert('请选择要合并的订单');
+                    return;
+                }
+                
+                const orderIds = Array.from(selectedOrders).map(cb => parseInt(cb.value));
+                mergeSelectedOrders(orderIds);
+            });
+            // 关闭合并结算弹窗
+            closeMergeModalBtn.addEventListener('click', () => {
+                mergeModal.style.display = 'none';
+            });
+            // 筛选功能：新增订单类型筛选
+            searchInput.addEventListener('input', updateOrderTable);
+            filterOrderType.addEventListener('change', updateOrderTable);
+            filterPlaymate.addEventListener('change', updateOrderTable);
+            filterBoss.addEventListener('change', updateOrderTable);
+            filterStatus.addEventListener('change', updateOrderTable);
+            clearFilterBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                filterOrderType.value = '';
+                filterPlaymate.value = '';
+                filterBoss.value = '';
+                filterStatus.value = '';
+                updateOrderTable();
+            });
+            // 表头排序
+            document.querySelectorAll('.order-table th[data-sort]').forEach(th => {
+                th.addEventListener('click', () => {
+                    const field = th.getAttribute('data-sort');
+                    sortOrders(field);
+                });
+            });
+            // 点击空白处关闭合并弹窗
+            mergeModal.addEventListener('click', (e) => {
+                if (e.target === mergeModal) {
+                    mergeModal.style.display = 'none';
+                }
+            });
+            
+            // 点击空白处关闭日志弹窗
+            logModal.addEventListener('click', (e) => {
+                if (e.target === logModal) {
+                    logModal.style.display = 'none';
+                }
+            });
+            
+            console.log('事件监听器初始化完成');
+        }
+        // 显示老板自动补全
+        function showBossAutocomplete(searchText) {
+            if (!searchText) {
+                hideAutocomplete();
+                return;
+            }
+            
+            const bossNames = [...new Set(orders.map(o => o.bossName))];
+            const filtered = bossNames.filter(name => 
+                name.toLowerCase().includes(searchText.toLowerCase())
+            );
+            
+            if (filtered.length === 0) {
+                hideAutocomplete();
+                return;
+            }
+            
+            autocompleteList.innerHTML = '';
+            filtered.forEach(name => {
+                const lastOrder = orders.filter(o => o.bossName === name)
+                    .sort((a, b) => b.id - a.id)[0];
+                
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                item.innerHTML = `
+                    ${name}
+                    ${lastOrder ? `<span class="balance">余额: ${lastOrder.bossBalance.toFixed(1)}元</span>` : ''}
+                    ${lastOrder && lastOrder.discount < 10 ? `<span class="discount">${lastOrder.discount.toFixed(1)}折</span>` : ''}
+                `;
+                
+                item.addEventListener('click', () => {
+                    bossNameInput.value = name;
+                    if (lastOrder) {
+                        bossDiscountInput.value = lastOrder.discount < 10 ? lastOrder.discount : '';
+                    }
+                    hideAutocomplete();
+                });
+                
+                autocompleteList.appendChild(item);
+            });
+            
+            autocompleteList.style.display = 'block';
+        }
+        // 隐藏自动补全
+        function hideAutocomplete() {
+            autocompleteList.style.display = 'none';
+        }
+        // 添加新订单：重构适配礼物单/冠名单
+        function addNewOrder() {
+            console.log('开始添加新订单...');
+            // 获取基础参数
+            const orderType = orderTypeSelect.value;
+            const playmate = playmateNameInput.value.trim();
+            const boss = bossNameInput.value.trim();
+            const bal = parseFloat(bossBalanceInput.value);
+            const discount = bossDiscountInput.value.trim() === '' ? 10 : parseFloat(bossDiscountInput.value) || 10;
+            const custom = parseFloat(customDurationInput.value) || 0;
+            const remark = orderRemarkInput.value.trim();
+            let unitPrice = parseFloat(unitPriceInput.value) || 0;
+            let startTime = getBeijingTime();
+            let giftAmount = 0;
+            let titleScene = '';
+            let consumedAmount = 0;
+            let status = 'pending';
+            let endTime = startTime;
+            let currentTimer = '00:00';
+
+            // 增强验证逻辑
+            if (!playmate) { alert('请填写陪玩名称'); playmateNameInput.focus(); return false; }
+            if (!boss) { alert('请填写老板名称'); bossNameInput.focus(); return false; }
+            if (isNaN(bal) || bal < 0) { alert('请填写有效的老板余额（必须大于等于0）'); bossBalanceInput.value = ''; bossBalanceInput.focus(); return false; }
+            
+            // 按订单类型单独验证+计算
+            switch(orderType) {
+                case 'gift':
+                    // 礼物单验证：金额必填
+                    giftAmount = parseFloat(giftAmountInput.value) || 0;
+                    if (giftAmount <= 0) { alert('请填写有效的礼物金额（必须大于0）'); giftAmountInput.focus(); return false; }
+                    // 礼物单：直接扣余额，状态为已完成，无计时
+                    consumedAmount = giftAmount;
+                    status = 'completed';
+                    currentTimer = '无计时';
+                    endTime = '无';
+                    unitPrice = 0; // 礼物单单价置0
+                    break;
+                case 'title':
+                    // 冠名单验证：时长必填
+                    if (custom <= 0) { alert('冠名单请填写有效的自定义时长（必须大于0）'); customDurationInput.focus(); return false; }
+                    titleScene = titleSceneSelect.value;
+                    // 冠名单：按自定义时长计费，忽略单价/余额自动计算，仅按时长算
+                    const realPrice = unitPrice * (discount / 10);
+                    consumedAmount = realPrice * custom;
+                    // 计算冠名单结束时间
+                    endTime = calculateEndTime(startTime, unitPrice, bal, custom, discount);
+                    currentTimer = formatHoursToTime(custom); // 显示总时长
+                    break;
+                case 'play':
+                    // 常规陪玩验证：单价必填
+                    if (isNaN(unitPrice) || unitPrice <= 0) { alert('请填写有效的单价（必须大于0）'); unitPriceInput.focus(); return false; }
+                    startTime = startTimeInput.value;
+                    // 常规陪玩：按余额/单价计算结束时间
+                    endTime = calculateEndTime(startTime, unitPrice, bal, custom, discount);
+                    break;
+            }
+
+            // 保存老板总余额
+            bosses[boss] = bal;
+            
+            // 构建订单对象
+            const order = {
+                id: Date.now(),
+                orderType: orderType,
+                playmateName: playmate,
+                bossName: boss,
+                unitPrice: unitPrice,
+                discount: discount,
+                startTime: startTime,
+                endTime: endTime,
+                currentTimer: currentTimer,
+                consumedAmount: consumedAmount,
+                bossBalance: bal - consumedAmount, // 实时扣减消费
+                status: status,
+                pauseTime: null,
+                lastTimer: currentTimer,
+                remark: remark,
+                highlightColor: '',
+                balanceWarningShown: false,
+                negativeBalanceWarningShown: false,
+                accumulatedPauseTime: 0,
+                lastPauseStart: null,
+                originalStartTime: startTime,
+                totalPausedMinutes: 0,
+                // 礼物单/冠名单专属字段
+                giftAmount: giftAmount,
+                titleScene: titleScene
+            };
+            orders.push(order);
+            console.log(`【${getOrderTypeName(orderType)}】创建成功，当前订单总数: ${orders.length}`);
+            
+            // 记录操作日志
+            let logDetail = '';
+            if (orderType === 'gift') logDetail = `礼物金额: ${giftAmount.toFixed(1)}元，直接扣减余额`;
+            else if (orderType === 'title') logDetail = `冠名场景: ${titleSceneMap[titleScene]}, 时长: ${custom.toFixed(1)}小时, 计费: ${consumedAmount.toFixed(1)}元`;
+            else logDetail = `单价: ${unitPrice.toFixed(1)}元/小时, 折扣: ${discount.toFixed(1)}折, 备注: ${remark || '无'}`;
+            addOperationLog(`创建${getOrderTypeName(orderType)}`, boss, playmate, logDetail);
+            
+            // 礼物单直接语音通知，常规/冠名检查自动开始
+            if (orderType === 'gift') voiceNotification(`已为${boss}老板创建礼物单，扣减余额${giftAmount.toFixed(1)}元！`);
+            else { checkAndStartOrders(); voiceNotification(`已为${boss}老板创建${getOrderTypeName(orderType)}`); }
+            
+            // 更新页面+保存
+            updateOrderTable();
+            refreshManageBossSelect();
+            updateFilterOptions();
+            resetForm();
+            saveToLocal();
+
+            return true;
+        }
+        // 格式化小时为 时:分 格式（冠名单用）
+        function formatHoursToTime(hours) {
+            const h = Math.floor(hours);
+            const m = Math.round((hours - h) * 60);
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+        // 计算结束时间（考虑暂停时间）
+        function calculateEndTime(start, price, bal, custom, discount = 10) {
+            const realPrice = price * (discount / 10);
+            const hours = custom > 0 ? custom : bal / realPrice;
+            
+            // 将开始时间转换为总分钟数
+            const [h, m] = start.split(':').map(Number);
+            const startMinutes = h * 60 + m;
+            
+            // 计算结束时间（分钟数）
+            const endMinutes = startMinutes + Math.round(hours * 60);
+            
+            // 转换为24小时格式
+            const endHour = Math.floor(endMinutes / 60) % 24;
+            const endMinute = endMinutes % 60;
+            
+            return `${String(endHour).padStart(2, '0')}:${String(endMinute).padStart(2, '0')}`;
+        }
+        // 重新计算订单的预计结束时间（考虑暂停时间）
+        function recalculateEndTime(order) {
+            if (order.orderType === 'gift' || order.orderType === 'title') return order.endTime; // 礼物单/冠名单不重新计算
+            const now = getBeijingTimeObj();
+            const nowMinutes = now.getHours() * 60 + now.getMinutes();
+            
+            // 计算剩余余额对应的服务时长
+            const realPrice = order.unitPrice * (order.discount / 10);
+            const remainingHours = order.bossBalance / realPrice;
+            const remainingMinutes = Math.round(remainingHours * 60);
+            
+            // 计算实际结束时间 = 当前时间 + 剩余时间
+            const endMinutes = nowMinutes + remainingMinutes;
+            
+            // 转换为24小时格式
+            const endHour = Math.floor(endMinutes / 60) % 24;
+            const endMinute = endMinutes % 60;
+            
+            return `${String(endHour).padStart(2, '0')}:${String(endMinute).padStart(2, '0')}`;
+        }
+        // 更新所有运行中的订单计时器（余额不足不暂停，礼物单/冠名单跳过）
+        function updateAllOrdersTimer() {
+            checkAndStartOrders();
+            const now = getBeijingTime();
+            const nowTime = getBeijingTimeObj();
+            const nowMinutes = nowTime.getHours() * 60 + nowTime.getMinutes();
+            
+            const runningOrders = orders.filter(o => o.status === 'running' && o.orderType === 'play');
+            runningOrders.forEach(o => {
+                updateSingleOrderTimer(o, now);
+                
+                // 余额预警：低于0.5小时消费金额（仅预警，不暂停）
+                const realPrice = o.unitPrice * (o.discount / 10);
+                const warningAmount = realPrice * 0.5;
+                if (o.bossBalance < warningAmount && o.bossBalance > 0) {
+                    if (!o.balanceWarningShown) {
+                        voiceNotification(`${o.bossName}老板余额不足，请及时充值！`);
+                        o.balanceWarningShown = true;
+                    }
+                }
+                
+                // 当余额为负数时，继续计时（不暂停）
+                if (o.bossBalance <= 0) {
+                    if (!o.negativeBalanceWarningShown) {
+                        voiceNotification(`${o.bossName}老板余额已用完，当前余额为负，请及时处理！`);
+                        o.negativeBalanceWarningShown = true;
+                    }
+                }
+                
+                // 实时更新预计结束时间
+                o.endTime = recalculateEndTime(o);
+            });
+            
+            updateOrderTable();
+            refreshManageBossSelect();
+            saveToLocal();
+        }
+        // 更新单个订单计时器（仅常规陪玩，允许余额为负）
+        function updateSingleOrderTimer(order, now) {
+            let stMinutes = timeToMinutes(order.startTime);
+            let nowMinutes = timeToMinutes(now);
+            
+            if (nowMinutes < stMinutes) {
+                nowMinutes += 1440;
+            }
+            
+            if (order.pauseTime) {
+                const pauseMinutes = timeToMinutes(order.pauseTime);
+                const pauseDiff = nowMinutes - pauseMinutes;
+                stMinutes += pauseDiff;
+                order.pauseTime = null;
+            }
+            
+            let dm = nowMinutes - stMinutes;
+            if (dm < 0) dm = 0;
+            
+            const realPrice = order.unitPrice * (order.discount / 10);
+            let consumed = 0;
+            if (dm >= 15) {
+                consumed = (30 / 60) * realPrice;
+            }
+            order.consumedAmount = consumed;
+            
+            order.currentTimer = formatMinutesToTime(dm);
+            const usedTotal = orders.filter(x => x.bossName === order.bossName && x.status !== 'ended' && x.status !== 'completed')
+                .reduce((s, x) => s + x.consumedAmount, 0);
+            
+            // 允许余额为负数
+            order.bossBalance = (bosses[order.bossName] || 0) - usedTotal;
+        }
+        // 时间转分钟数
+        function timeToMinutes(s) {
+            const [h, m] = s.split(':').map(Number);
+            return h * 60 + m;
+        }
+        // 分钟数格式化时间
+        function formatMinutesToTime(t) {
+            const h = Math.floor(t / 60);
+            const m = t % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+        // 充值老板余额
+        function rechargeBossBalance(name, amt) {
+            if (!bosses[name]) bosses[name] = 0;
+            
+            bosses[name] += amt;
+            
+            // 检查是否有负余额的订单
+            const negativeOrders = orders.filter(o => o.bossName === name && o.bossBalance < 0 && o.status !== 'ended' && o.status !== 'completed');
+            if (negativeOrders.length > 0) {
+                const totalDebt = negativeOrders.reduce((sum, o) => sum + Math.abs(o.bossBalance), 0);
+                if (amt >= totalDebt) {
+                    voiceNotification(`${name}老板充值成功，已还清所有欠费！`);
+                } else {
+                    voiceNotification(`${name}老板充值成功，仍有部分欠费！`);
+                }
+            }
+            
+            orders.forEach(o => {
+                if (o.bossName === name) {
+                    const used = orders.filter(x => x.bossName === name && x.status !== 'ended' && x.status !== 'completed')
+                        .reduce((s, x) => s + x.consumedAmount, 0);
+                    o.bossBalance = bosses[name] - used;
+                    
+                    // 充值后重新计算预计结束时间（仅常规陪玩）
+                    if (o.orderType === 'play') o.endTime = recalculateEndTime(o);
+                    
+                    // 充值后重置余额预警标志
+                    if (o.bossBalance >= 0) {
+                        o.balanceWarningShown = false;
+                        o.negativeBalanceWarningShown = false;
+                    }
+                }
+            });
+            
+            refreshManageBossSelect();
+            saveToLocal();
+        }
+        // 刷新老板选择列表
+        function refreshManageBossSelect() {
+            const bossList = [...new Set(orders.map(o => o.bossName))];
+            manageBossNameSelect.innerHTML = '<option value="">选择老板</option>';
+            bossList.forEach(name => {
+                const used = orders.filter(o => o.bossName === name && o.status !== 'ended' && o.status !== 'completed')
+                    .reduce((s, o) => s + o.consumedAmount, 0);
+                const realBal = (bosses[name] || 0) - used;
+                const realPrice = orders.filter(o => o.bossName === name && o.status === 'running' && o.orderType === 'play')
+                    .reduce((minPrice, o) => Math.min(minPrice, o.unitPrice * (o.discount / 10)), Infinity);
+                const warningAmount = realPrice * 0.5;
+                const opt = document.createElement('option');
+                opt.value = name;
+                
+                // 余额显示逻辑
+                if (realBal < 0) {
+                    opt.textContent = `${name}｜欠费：${Math.abs(realBal).toFixed(1)} 元`;
+                    opt.style.color = '#ff3333';
+                    opt.style.fontWeight = 'bold';
+                } else if (realBal < warningAmount && realBal >= 0 && isFinite(warningAmount)) {
+                    opt.textContent = `${name}｜当前余额：${realBal.toFixed(1)} 元`;
+                    opt.style.color = '#ff9900';
+                    opt.style.fontWeight = 'bold';
+                } else {
+                    opt.textContent = `${name}｜当前余额：${realBal.toFixed(1)} 元`;
+                }
+                
+                manageBossNameSelect.appendChild(opt);
+            });
+            // 检查是否有可以合并的订单
+            const hasMultipleOrders = bossList.some(name => {
+                const bossOrders = orders.filter(o => o.bossName === name && o.status !== 'ended' && o.status !== 'completed');
+                return bossOrders.length > 1;
+            });
+            
+            mergeOrdersBtn.style.display = hasMultipleOrders ? 'inline-block' : 'none';
+        }
+        // 更新筛选选项
+        function updateFilterOptions() {
+            const playmates = [...new Set(orders.map(o => o.playmateName))];
+            const bosses = [...new Set(orders.map(o => o.bossName))];
+            
+            filterPlaymate.innerHTML = '<option value="">所有陪玩</option>';
+            filterBoss.innerHTML = '<option value="">所有老板</option>';
+            
+            playmates.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                filterPlaymate.appendChild(opt);
+            });
+            
+            bosses.forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b;
+                opt.textContent = b;
+                filterBoss.appendChild(opt);
+            });
+        }
+        // 更新订单表格：适配3种订单类型展示
+        function updateOrderTable() {
+            orderTableBody.innerHTML = '';
+            
+            // 获取筛选条件：新增订单类型筛选
+            const searchText = searchInput.value.toLowerCase();
+            const filterTypeVal = filterOrderType.value;
+            const filterPlaymateVal = filterPlaymate.value;
+            const filterBossVal = filterBoss.value;
+            const filterStatusVal = filterStatus.value;
+            
+            // 筛选订单
+            let filteredOrders = orders;
+            if (searchText) filteredOrders = filteredOrders.filter(o => o.playmateName.toLowerCase().includes(searchText) || o.bossName.toLowerCase().includes(searchText));
+            if (filterTypeVal) filteredOrders = filteredOrders.filter(o => o.orderType === filterTypeVal);
+            if (filterPlaymateVal) filteredOrders = filteredOrders.filter(o => o.playmateName === filterPlaymateVal);
+            if (filterBossVal) filteredOrders = filteredOrders.filter(o => o.bossName === filterBossVal);
+            if (filterStatusVal) filteredOrders = filteredOrders.filter(o => o.status === filterStatusVal);
+            
+            // 排序
+            if (currentSortField) {
+                filteredOrders.sort((a, b) => {
+                    let aVal = a[currentSortField];
+                    let bVal = b[currentSortField];
+                    
+                    if (currentSortField === 'startTime' || currentSortField === 'endTime' || currentSortField === 'currentTimer') {
+                        if (a.orderType !== 'gift' && b.orderType !== 'gift') {
+                            aVal = timeToMinutes(aVal);
+                            bVal = timeToMinutes(bVal);
+                        }
+                    }
+                    if (typeof aVal === 'string') {
+                        aVal = aVal.toLowerCase();
+                        bVal = bVal.toLowerCase();
+                    }
+                    if (aVal < bVal) return currentSortDirection === 'asc' ? -1 : 1;
+                    if (aVal > bVal) return currentSortDirection === 'asc' ? 1 : -1;
+                    return 0;
+                });
+            }
+            
+            filteredOrders.forEach(o => {
+                const tr = document.createElement('tr');
+                // 设置高亮颜色
+                if (o.highlightColor) tr.classList.add(`highlight-${o.highlightColor}`);
+                // 运行中订单添加呼吸灯动画（仅常规陪玩）
+                if (o.status === 'running' && o.orderType === 'play') tr.classList.add('timer-running-row');
+                // 长时间运行标记（仅常规陪玩，超过2小时）
+                const dm = o.orderType === 'play' ? timeToMinutes(o.currentTimer) : 0;
+                if (dm > 120) tr.classList.add('long-running');
+
+                // 右键菜单：设置高亮颜色
+                tr.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    const menu = document.createElement('div');
+                    menu.style.position = 'absolute';
+                    menu.style.top = `${e.clientY}px`;
+                    menu.style.left = `${e.clientX}px`;
+                    menu.style.background = '#2a0a3a';
+                    menu.style.border = '2px solid #cc00ff';
+                    menu.style.borderRadius = '5px';
+                    menu.style.padding = '10px';
+                    menu.style.zIndex = '100';
+                    const colors = [{name: '红色', value: 'red'}, {name: '黄色', value: 'yellow'}, {name: '蓝色', value: 'blue'}, {name: '取消高亮', value: ''}];
+                    colors.forEach(color => {
+                        const item = document.createElement('div');
+                        item.style.padding = '5px 10px';
+                        item.style.color = '#ffffff';
+                        item.style.cursor = 'pointer';
+                        item.textContent = color.name;
+                        item.addEventListener('click', () => {
+                            o.highlightColor = color.value;
+                            tr.className = '';
+                            if (color.value) tr.classList.add(`highlight-${color.value}`);
+                            if (o.status === 'running' && o.orderType === 'play') tr.classList.add('timer-running-row');
+                            if (dm > 120) tr.classList.add('long-running');
+                            document.body.removeChild(menu);
+                            saveToLocal();
+                        });
+                        menu.appendChild(item);
+                    });
+                    document.body.appendChild(menu);
+                    document.addEventListener('click', function closeMenu() { document.body.removeChild(menu); document.removeEventListener('click', closeMenu); }, {once: true});
+                });
+
+                // 状态文本和样式
+                let statusText = '';
+                let statusClass = '';
+                switch(o.status) {
+                    case 'pending': statusText = '待开始'; statusClass = 'timer-paused'; break;
+                    case 'running': statusText = '运行中'; statusClass = 'timer-running'; break;
+                    case 'paused': statusText = '暂停'; statusClass = 'timer-paused'; break;
+                    case 'ended': statusText = '已结束'; statusClass = 'timer-ended'; break;
+                    case 'completed': statusText = '已完成'; statusClass = 'timer-running'; break; // 礼物单绿色已完成
+                }
+
+                // 余额样式和预警图标
+                let balanceClass = '';
+                let warningIcon = '';
+                const realPrice = o.orderType === 'play' ? o.unitPrice * (o.discount / 10) : Infinity;
+                const warningAmount = realPrice * 0.5;
+                if (o.bossBalance < 0) {
+                    balanceClass = 'balance-negative';
+                    warningIcon = '<span class="debt-icon" title="余额为负，有欠费">欠</span>';
+                } else if (o.bossBalance < warningAmount && o.bossBalance >= 0 && isFinite(warningAmount)) {
+                    balanceClass = 'balance-warning';
+                    warningIcon = '<span class="warning-icon" title="余额不足0.5小时消费金额">!</span>';
+                }
+
+                // 订单类型显示
+                let orderTypeText = '';
+                switch(o.orderType) {
+                    case 'play': orderTypeText = '常规陪玩'; break;
+                    case 'gift': orderTypeText = '礼物单'; break;
+                    case 'title': orderTypeText = '冠名单'; break;
+                }
+
+                // 冠名/礼物列显示
+                let titleGiftText = '-';
+                if (o.orderType === 'gift') titleGiftText = `礼物: ${o.giftAmount.toFixed(1)}元`;
+                else if (o.orderType === 'title') titleGiftText = titleSceneMap[o.titleScene] || '自定义冠名';
+
+                // 操作按钮：礼物单/冠名单无开始/暂停，仅编辑/删除
+                let actionBtns = '';
+                if (o.orderType === 'play') {
+                    // 常规陪玩保留原有操作
+                    if (o.status === 'pending' || o.status === 'paused') {
+                        actionBtns = `<button class="action-btn success" onclick="act('start', ${o.id})">${o.status === 'pending' ? '开始' : '恢复'}</button>
+                        <button class="action-btn secondary" onclick="editOrder(${o.id})">编辑</button>
+                        <button class="action-btn danger" onclick="deleteOrder(${o.id})">删除</button>
+                        <button class="action-btn danger" onclick="act('end', ${o.id})">结束</button>`;
+                    } else if (o.status === 'running') {
+                        actionBtns = `<button class="action-btn secondary" onclick="act('pause', ${o.id})">暂停</button>
+                        <button class="action-btn danger" onclick="act('end', ${o.id})">结束</button>`;
+                    } else if (o.status === 'ended') {
+                        actionBtns = `<button class="action-btn secondary" onclick="editOrder(${o.id})">编辑</button>
+                        <button class="action-btn danger" onclick="deleteOrder(${o.id})">删除</button>`;
+                    }
+                } else {
+                    // 礼物单/冠名单：仅编辑+删除
+                    actionBtns = `<button class="action-btn secondary" onclick="editOrder(${o.id})">编辑</button>
+                    <button class="action-btn danger" onclick="deleteOrder(${o.id})">删除</button>`;
+                }
+
+                // 构建行内容
+                tr.innerHTML = `
+                    <td>${orderTypeText}</td>
+                    <td>${o.playmateName}</td>
+                    <td>${o.bossName}</td>
+                    <td>${o.unitPrice.toFixed(1)}</td>
+                    <td>${o.discount.toFixed(1)}折</td>
+                    <td>${o.startTime}</td>
+                    <td>${o.endTime}</td>
+                    <td class="${statusClass}">${o.currentTimer}</td>
+                    <td>${o.consumedAmount.toFixed(1)}</td>
+                    <td class="${balanceClass}">${o.bossBalance.toFixed(1)}${warningIcon}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                    <td>${titleGiftText}</td>
+                    <td>${o.remark || '-'}</td>
+                    <td>${actionBtns}</td>
+                `;
+                orderTableBody.appendChild(tr);
+            });
+            // 更新表头排序指示器
+            updateSortIndicators();
+        }
+        // 更新排序指示器
+        function updateSortIndicators() {
+            document.querySelectorAll('.order-table th[data-sort]').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+                if (th.getAttribute('data-sort') === currentSortField) {
+                    th.classList.add(currentSortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
+                }
+            });
+        }
+        // 排序订单
+        function sortOrders(field) {
+            if (currentSortField === field) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortField = field;
+                currentSortDirection = 'asc';
+            }
+            updateOrderTable();
+        }
+        // 编辑订单：适配3种类型
+        function editOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            // 常规陪玩运行中不可编辑，礼物单/冠名单无限制
+            if (order.orderType === 'play' && order.status === 'running') {
+                alert('运行中的常规陪玩订单不能编辑');
+                return;
+            }
+
+            const newPlaymate = prompt('请输入新的陪玩名称：', order.playmateName);
+            if (newPlaymate === null) return;
+            const newRemark = prompt('请输入新的订单备注：', order.remark || '');
+            if (newRemark === null) return;
+
+            let oldStatus = `${order.playmateName} | ${order.remark || '无备注'}`;
+            let newStatus = `${newPlaymate.trim()} | ${newRemark || '无备注'}`;
+
+            // 礼物单可编辑金额
+            if (order.orderType === 'gift') {
+                const newGiftAmount = prompt('请输入新的礼物金额（元）：', order.giftAmount);
+                if (newGiftAmount === null) return;
+                const giftAmt = parseFloat(newGiftAmount) || 0;
+                if (giftAmt <= 0) { alert('礼物金额必须大于0'); return; }
+                order.giftAmount = giftAmt;
+                order.consumedAmount = giftAmt;
+                order.bossBalance = (bosses[order.bossName] || 0) - giftAmt;
+                oldStatus += ` | 礼物: ${order.giftAmount.toFixed(1)}元`;
+                newStatus += ` | 礼物: ${giftAmt.toFixed(1)}元`;
+            }
+            // 冠名单可编辑时长/场景
+            else if (order.orderType === 'title') {
+                const newCustom = prompt('请输入新的冠名时长（小时）：', order.currentTimer.split(':')[0] + '.' + Math.round((parseInt(order.currentTimer.split(':')[1])/60)*10)/10);
+                if (newCustom === null) return;
+                const custom = parseFloat(newCustom) || 0;
+                if (custom <= 0) { alert('冠名时长必须大于0'); return; }
+                const newScene = prompt(`请输入新的冠名场景（可选：${Object.keys(titleSceneMap).join(', ')}）：`, order.titleScene);
+                if (newScene === null) return;
+                if (!titleSceneMap[newScene]) { alert('冠名场景无效'); return; }
+                const realPrice = order.unitPrice * (order.discount / 10);
+                order.titleScene = newScene;
+                order.consumedAmount = realPrice * custom;
+                order.currentTimer = formatHoursToTime(custom);
+                order.bossBalance = (bosses[order.bossName] || 0) - order.consumedAmount;
+                oldStatus += ` | ${titleSceneMap[order.titleScene]} | 时长: ${order.currentTimer}`;
+                newStatus += ` | ${titleSceneMap[newScene]} | 时长: ${formatHoursToTime(custom)}`;
+            }
+            // 常规陪玩可编辑折扣
+            else {
+                const newDiscount = prompt('请输入新的折扣（折）：', order.discount);
+                if (newDiscount === null) return;
+                const discount = parseFloat(newDiscount) || 10;
+                if (discount < 0.1 || discount > 10) { alert('折扣必须在0.1-10之间'); return; }
+                order.discount = discount;
+                oldStatus += ` | ${order.discount}折`;
+                newStatus += ` | ${discount}折`;
+            }
+
+            // 更新基础信息
+            order.playmateName = newPlaymate.trim();
+            order.remark = newRemark.trim();
+
+            addOperationLog(`编辑${getOrderTypeName(order.orderType)}`, order.bossName, newPlaymate.trim(), `从 ${oldStatus} 修改为 ${newStatus}`);
+            updateOrderTable();
+            updateFilterOptions();
+            saveToLocal();
+            voiceNotification(`${getOrderTypeName(order.orderType)}编辑成功`);
+        }
+        // 删除订单
+        function deleteOrder(id) {
+            if (!confirm('确定删除此订单？此操作不可恢复！')) return;
+            const orderIndex = orders.findIndex(o => o.id === id);
+            if (orderIndex === -1) return;
+            const order = orders[orderIndex];
+            orders.splice(orderIndex, 1);
+            addOperationLog(`删除${getOrderTypeName(order.orderType)}`, order.bossName, order.playmateName, `删除${getOrderTypeName(order.orderType)}: ${order.playmateName} 为 ${order.bossName} 服务`);
+            updateOrderTable();
+            refreshManageBossSelect();
+            updateFilterOptions();
+            saveToLocal();
+            voiceNotification(`${getOrderTypeName(order.orderType)}删除成功`);
+        }
+        // 显示合并结算弹窗
+        function showMergeModal() {
+            const selectedBoss = manageBossNameSelect.value;
+            if (!selectedBoss) { alert('请先选择老板'); return; }
+            const bossOrders = orders.filter(o => o.bossName === selectedBoss && o.status !== 'ended' && o.status !== 'completed');
+            if (bossOrders.length <= 1) { alert('该老板只有一个未完成订单，无法合并'); return; }
+
+            let html = `<h3 style="color: #ff99dd; margin-bottom: 10px;">${selectedBoss}老板的未结束订单</h3>`;
+            html += '<div class="merge-list">';
+            let totalConsumed = 0;
+            bossOrders.forEach(order => {
+                totalConsumed += order.consumedAmount;
+                html += `
+                    <div class="merge-item">
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" class="merge-checkbox" value="${order.id}" checked>
+                        <span>${getOrderTypeName(order.orderType)} | ${order.playmateName} | ${order.startTime} | ${order.currentTimer} | 已消费: ${order.consumedAmount.toFixed(1)}元 | ${order.status === 'running' ? '运行中' : order.status === 'paused' ? '暂停' : '待开始'}</span>
+                        </label>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            html += `<div class="merge-total">总计消费: ${totalConsumed.toFixed(1)}元</div>`;
+            mergeContent.innerHTML = html;
+            mergeModal.style.display = 'flex';
+        }
+        // 合并选中订单
+        function mergeSelectedOrders(orderIds) {
+            const selectedOrders = orders.filter(o => orderIds.includes(o.id));
+            if (selectedOrders.length === 0) return;
+            const bossName = selectedOrders[0].bossName;
+            const playmateNames = [...new Set(selectedOrders.map(o => o.playmateName))].join(', ');
+            const orderTypes = [...new Set(selectedOrders.map(o => getOrderTypeName(o.orderType)))].join('+');
+            const totalConsumed = selectedOrders.reduce((sum, o) => sum + o.consumedAmount, 0);
+
+            // 结束选中的订单
+            selectedOrders.forEach(order => {
+                order.status = order.orderType === 'gift' ? 'completed' : 'ended';
+                order.lastTimer = order.currentTimer;
+            });
+
+            // 创建合并后的新订单
+            const newOrder = {
+                id: Date.now(),
+                orderType: 'play',
+                playmateName: playmateNames,
+                bossName: bossName,
+                unitPrice: 0,
+                discount: 10,
+                startTime: getBeijingTime(),
+                endTime: getBeijingTime(),
+                currentTimer: '合并结算',
+                consumedAmount: totalConsumed,
+                bossBalance: selectedOrders[0].bossBalance,
+                status: 'ended',
+                pauseTime: null,
+                lastTimer: '合并结算',
+                remark: `合并${orderTypes}共${selectedOrders.length}个订单`,
+                highlightColor: '',
+                giftAmount: 0,
+                titleScene: ''
+            };
+            orders.push(newOrder);
+
+            addOperationLog('合并结算', bossName, playmateNames, `合并了 ${selectedOrders.length} 个${orderTypes}订单，总消费: ${totalConsumed.toFixed(1)}元`);
+            updateOrderTable();
+            refreshManageBossSelect();
+            updateFilterOptions();
+            saveToLocal();
+            mergeModal.style.display = 'none';
+            voiceNotification(`${bossName}老板的${selectedOrders.length}个订单已合并结算`);
+        }
+        // 订单操作（开始/暂停/结束）：仅常规陪玩生效
+        function act(type, id) {
+            const order = orders.find(o => o.id === id);
+            if (!order || order.orderType !== 'play') return; // 非陪玩单不执行操作
+
+            const now = getBeijingTime();
+            const nowTime = getBeijingTimeObj();
+
+            switch(type) {
+                case 'start':
+                    if (order.status === 'pending' || order.status === 'paused') {
+                        if (order.bossBalance <= 0) {
+                            if (confirm(`注意：${order.bossName}老板当前余额为${order.bossBalance.toFixed(1)}元，是否确认开始服务？`)) {
+                                if (order.status === 'paused') {
+                                    if (order.lastPauseStart) {
+                                        const pauseStartMinutes = timeToMinutes(order.lastPauseStart);
+                                        const nowMinutes = nowTime.getHours() * 60 + nowTime.getMinutes();
+                                        const pauseDuration = nowMinutes - pauseStartMinutes;
+                                        if (pauseDuration > 0) order.totalPausedMinutes += pauseDuration;
+                                        order.lastPauseStart = null;
+                                    }
+                                    order.endTime = recalculateEndTime(order);
+                                    voiceNotification(`${order.bossName}老板，${order.playmateName}陪玩服务已恢复！预计结束时间已更新。`);
+                                } else {
+                                    voiceNotification(`${order.bossName}老板，${order.playmateName}陪玩服务已开始！请注意余额为负！`);
+                                }
+                                order.status = 'running';
+                                if (order.pauseTime) order.pauseTime = null;
+                                addOperationLog('开始订单（余额不足）', order.bossName, order.playmateName, `余额为负(${order.bossBalance.toFixed(1)}元)仍开始服务`);
+                            }
+                        } else {
+                            if (order.status === 'paused') {
+                                if (order.lastPauseStart) {
+                                    const pauseStartMinutes = timeToMinutes(order.lastPauseStart);
+                                    const nowMinutes = nowTime.getHours() * 60 + nowTime.getMinutes();
+                                    const pauseDuration = nowMinutes - pauseStartMinutes;
+                                    if (pauseDuration > 0) order.totalPausedMinutes += pauseDuration;
+                                    order.lastPauseStart = null;
+                                }
+                                order.endTime = recalculateEndTime(order);
+                                voiceNotification(`${order.bossName}老板，${order.playmateName}陪玩服务已恢复！预计结束时间已更新。`);
+                            } else {
+                                voiceNotification(`${order.bossName}老板，${order.playmateName}陪玩服务已开始！`);
+                            }
+                            order.status = 'running';
+                            if (order.pauseTime) order.pauseTime = null;
+                            addOperationLog('开始订单', order.bossName, order.playmateName, '开始服务');
+                        }
+                    }
+                    break;
+                case 'pause':
+                    if (order.status === 'running') {
+                        order.status = 'paused';
+                        order.pauseTime = now;
+                        order.lastTimer = order.currentTimer;
+                        order.lastPauseStart = now;
+                        addOperationLog('暂停订单', order.bossName, order.playmateName, '暂停服务');
+                        voiceNotification(`${order.bossName}老板，${order.playmateName}陪玩服务已暂停！`);
+                    }
+                    break;
+                case 'end':
+                    if (order.bossBalance < 0) {
+                        if (confirm(`${order.bossName}老板当前欠费${Math.abs(order.bossBalance).toFixed(1)}元，确认结束订单吗？`)) {
+                            order.status = 'ended';
+                            order.lastTimer = order.currentTimer;
+                            addOperationLog('结束订单（欠费）', order.bossName, order.playmateName, `欠费结束，欠费金额: ${Math.abs(order.bossBalance).toFixed(1)}元`);
+                            voiceNotification(`${order.bossName}老板，${order.playmateName}陪玩服务已结束！请注意有${Math.abs(order.bossBalance).toFixed(1)}元欠费！`);
+                            showEndOrderModal(order);
+                        }
+                    } else {
+                        if (confirm(`确认结束${order.bossName}老板的订单吗？`)) {
+                            order.status = 'ended';
+                            order.lastTimer = order.currentTimer;
+                            addOperationLog('结束订单', order.bossName, order.playmateName, '结束服务');
+                            voiceNotification(`${order.bossName}老板，${order.playmateName}陪玩服务已结束！`);
+                            showEndOrderModal(order);
+                        }
+                    }
+                    break;
+            }
+            updateOrderTable();
+            saveToLocal();
+        }
+        // 显示结束订单弹窗：适配3种订单类型
+        function showEndOrderModal(order) {
+            let typeText = getOrderTypeName(order.orderType);
+            let consumeText = order.orderType === 'gift' ? `礼物金额` : `已消费金额`;
+            let extraText = '';
+            if (order.orderType === 'title') extraText = `冠名场景：${titleSceneMap[order.titleScene]}\n冠名时长：${order.currentTimer}\n`;
+            else if (order.orderType === 'gift') extraText = '';
+            else extraText = `计时时长：${order.currentTimer}\n`;
+
+            const text = `♡⃘̎ ̶⌁⌁❤︎⌁Nomi电竞⋆⌁❤︎⌁⌁♡⃘̎ ̶
+👑老师：${order.bossName}
+🎓服务类型：${typeText}
+🧑🏫陪玩/冠名：${order.playmateName}
+${extraText}🤑${consumeText}: ${order.consumedAmount.toFixed(1)}元
+🎀剩余金额：${order.bossBalance >= 0 ? order.bossBalance.toFixed(1) + '元' : '欠费' + Math.abs(order.bossBalance).toFixed(1) + '元'}
+${order.bossBalance < 0 ? '⚠️注意：老板有欠费，请及时处理！\n' : ''}
+ ଘ*⑅┈┈⋆°˖ ┈┈ ୨୧┈┈°⋆┈┈⑅*ଓ
+✩‧❤︎感谢您对Nomi电竞的支持°❅`;
+            modalTextContent.textContent = text;
+            endOrderModal.style.display = 'flex';
+        }
+        // 重置表单
+        function resetForm() {
+            playmateNameInput.value = '';
+            bossNameInput.value = '';
+            bossBalanceInput.value = '';
+            unitPriceInput.value = '';
+            bossDiscountInput.value = '';
+            giftAmountInput.value = '';
+            customDurationInput.value = '';
+            orderRemarkInput.value = '';
+            orderTypeSelect.value = 'play';
+            setDefaultStartTime();
+            toggleFormItems('play');
+            hideAutocomplete();
+            playmateNameInput.focus();
+        }
+        // 语音播报
+        function voiceNotification(text) {
+            if (!voiceEnabled) return;
+            try {
+                const synth = window.speechSynthesis;
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.volume = 1;
+                utterance.rate = 1;
+                utterance.pitch = 1;
+                synth.speak(utterance);
+            } catch (e) {
+                console.log('语音播报失败:', e);
+            }
+        }
+        // 导出订单：新增订单类型/礼物金额/冠名场景列
+        function exportOrders() {
+            const headers = '订单类型,陪玩名称,老板名称,单价,折扣,开始时间,预计结束时间,计时/时长,已消费,当前余额,状态,冠名/礼物,备注\n';
+            const rows = orders.map(o => {
+                const statusText = o.status === 'pending' ? '待开始' : o.status === 'running' ? '运行中' : o.status === 'paused' ? '暂停' : o.status === 'ended' ? '已结束' : '已完成';
+                const orderTypeText = getOrderTypeName(o.orderType);
+                const titleGiftText = o.orderType === 'gift' ? `礼物: ${o.giftAmount.toFixed(1)}元` : o.orderType === 'title' ? titleSceneMap[o.titleScene] : '-';
+                return `${orderTypeText},${o.playmateName},${o.bossName},${o.unitPrice},${o.discount},${o.startTime},${o.endTime},${o.currentTimer},${o.consumedAmount},${o.bossBalance},${statusText},${titleGiftText},${o.remark || ''}`;
+            }).join('\n');
+            const csv = headers + rows;
+            const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Nomi电竞订单_${new Date().getTime()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        // 导出操作日志
+        function exportOperationLogs() {
+            if (operationLogs.length === 0) { alert('没有操作日志可导出'); return; }
+            const headers = '时间,操作类型,老板,陪玩,详情\n';
+            const rows = operationLogs.map(log => {
+                return `${log.time},${log.type},${log.bossName || ''},${log.playmateName || ''},${log.details}`;
+            }).join('\n');
+            const csv = headers + rows;
+            const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Nomi电竞操作日志_${new Date().getTime()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        // 导入订单：适配3种类型
+        function importOrders(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csv = e.target.result;
+                    const lines = csv.split('\n').slice(1);
+                    const importedOrders = [];
+                    lines.forEach(line => {
+                        if (!line.trim()) return;
+                        const [orderTypeText, playmate, boss, price, discount, start, end, timer, consumed, balance, status, titleGift, remark] = line.split(',');
+                        // 转换订单类型
+                        let orderType = 'play';
+                        if (orderTypeText.includes('礼物')) orderType = 'gift';
+                        else if (orderTypeText.includes('冠名')) orderType = 'title';
+                        // 转换状态
+                        let statusVal = 'pending';
+                        if (status === '运行中') statusVal = 'running';
+                        else if (status === '暂停') statusVal = 'paused';
+                        else if (status === '已结束') statusVal = 'ended';
+                        else if (status === '已完成') statusVal = 'completed';
+                        // 转换礼物金额/冠名场景
+                        let giftAmount = 0;
+                        let titleScene = 'custom';
+                        if (orderType === 'gift') giftAmount = parseFloat(titleGift.replace('礼物: ', '').replace('元', '')) || 0;
+                        else if (orderType === 'title') {
+                            for (let key in titleSceneMap) {
+                                if (titleGift.includes(titleSceneMap[key])) { titleScene = key; break; }
+                            }
+                        }
+                        // 构建导入订单
+                        importedOrders.push({
+                            id: Date.now() + Math.floor(Math.random() * 1000),
+                            orderType: orderType,
+                            playmateName: playmate || '',
+                            bossName: boss || '',
+                            unitPrice: parseFloat(price) || 0,
+                            discount: parseFloat(discount) || 10,
+                            startTime: start || '',
+                            endTime: end || '',
+                            currentTimer: timer || '00:00',
+                            consumedAmount: parseFloat(consumed) || 0,
+                            bossBalance: parseFloat(balance) || 0,
+                            status: statusVal,
+                            pauseTime: null,
+                            lastTimer: timer || '00:00',
+                            remark: remark || '',
+                            highlightColor: '',
+                            balanceWarningShown: false,
+                            negativeBalanceWarningShown: false,
+                            accumulatedPauseTime: 0,
+                            lastPauseStart: null,
+                            originalStartTime: start || '',
+                            totalPausedMinutes: 0,
+                            giftAmount: giftAmount,
+                            titleScene: titleScene
+                        });
+                    });
+                    orders = [...orders, ...importedOrders];
+                    // 同步老板余额
+                    importedOrders.forEach(o => {
+                        if (!bosses[o.bossName]) {
+                            bosses[o.bossName] = o.bossBalance + o.consumedAmount;
+                        }
+                    });
+                    addOperationLog('导入订单', null, null, `导入 ${importedOrders.length} 条订单记录`);
+                    updateOrderTable();
+                    refreshManageBossSelect();
+                    updateFilterOptions();
+                    saveToLocal();
+                    voiceNotification('订单导入成功！');
+                    alert(`成功导入${importedOrders.length}条订单`);
+                } catch (e) {
+                    alert('导入失败：文件格式错误');
+                    console.error('导入失败:', e);
+                }
+            };
+            reader.readAsText(file);
+        }
+        // 测试功能
+        function testSystem() {
+            console.log('=== 系统测试开始 ===');
+            console.log('订单数量:', orders.length);
+            console.log('老板数量:', Object.keys(bosses).length);
+            console.log('操作日志数量:', operationLogs.length);
+            console.log('=== 系统测试结束 ===');
+        }
+        // 添加测试订单
+        function addTestOrder() {
+            const now = new Date();
+            const playmate = '测试陪玩' + now.getSeconds();
+            const boss = '测试老板' + now.getMinutes();
+            const price = 30;
+            const balance = 100;
+            const startTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const endTime = `${String((now.getHours() + 1) % 24).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const order = {
+                id: Date.now(),
+                orderType: 'play',
+                playmateName: playmate,
+                bossName: boss,
+                unitPrice: price,
+                discount: 10,
+                startTime: startTime,
+                endTime: endTime,
+                currentTimer: '00:00',
+                consumedAmount: 0,
+                bossBalance: balance,
+                status: 'pending',
+                remark: '测试订单',
+                giftAmount: 0,
+                titleScene: ''
+            };
+            orders.push(order);
+            bosses[boss] = balance;
+            updateOrderTable();
+            refreshManageBossSelect();
+            saveToLocal();
+            alert('测试订单添加成功！');
+        }
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM已加载，开始初始化系统');
+            try {
+                init();
+                console.log('系统初始化成功');
+                // 添加测试按钮
+                const btnGroup = document.querySelector('.btn-group');
+                if (btnGroup) {
+                    const testBtn = document.createElement('button');
+                    testBtn.textContent = '测试添加订单';
+                    testBtn.className = 'warning';
+                    testBtn.style.marginLeft = '10px';
+                    testBtn.addEventListener('click', function() {
+                        addTestOrder();
+                    });
+                    btnGroup.appendChild(testBtn);
+                }
+            } catch (error) {
+                console.error('初始化失败:', error);
+                alert('系统初始化失败，请查看控制台错误信息：' + error.message);
+            }
+        });
+        // 全局错误处理
+        window.addEventListener('error', function(event) {
+            console.error('全局错误:', event.error);
+        });
+        // 暴露函数到全局
+        window.act = act;
+        window.editOrder = editOrder;
+        window.deleteOrder = deleteOrder;
+        window.testSystem = testSystem;
+        window.addTestOrder = addTestOrder;
+        console.log('Nomi电竞系统加载完成');
+    </script>
+</body>
+</html>
